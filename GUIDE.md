@@ -85,7 +85,7 @@ open build/PSFlow.app
 
 构建会生成原生图标，编译 AppKit 客户端，静态链接 `vendor/arm64` 中的依赖，复制本地说明和许可证，进行本机签名与验证。产物为 `build/PSFlow.app`。macOS 自带的系统框架、libcurl 与 zlib 为动态链接。构建脚本检查实际依赖，发现 Homebrew、用户路径、ScreenCaptureKit 或额外运行库时失败。
 
-使用 `bash tools/package.sh` 可在 `build/dist` 生成应用和源码压缩包。应用包内附有可独立阅读的「使用说明.html」，应用「帮助」菜单中也保留同一份说明。
+打包时还需要 Python 3。使用 `bash tools/package.sh` 可在 `build/dist` 生成应用和源码压缩包。应用包内附有可独立阅读的「使用说明.html」，应用「帮助」菜单中也保留同一份说明。
 
 ### 从第三方源码重新构建
 
