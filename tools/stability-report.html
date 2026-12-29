@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PSFlow · 1080p 串流稳定性</title>
+<style>
+:root{--ink:#142342;--blue:#2358c9;--teal:#087d7d;--orange:#b0531e;--sheet:#fcfdfe;--ground:#eef3f8;--sub:#516481;--line:#dce5f0;--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--nums:"SFMono-Regular",Menlo,Consolas,monospace;--display:"Avenir Next",var(--font)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{max-width:1168px;margin:auto;padding:0 40px 48px}
+header,.brand,.modes,.actions,.section-title,.toolbar,.legend,.cursorline,.signal{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;min-height:85px;border-bottom:1px solid #d4deea}
+.brand{gap:10px;font:700 24px var(--display);letter-spacing:-1px}
+.brand span{font:550 14px var(--font);letter-spacing:.02em;border-left:1px solid #c0cddd;margin-left:4px;padding-left:15px}
+.logo{width:36px;height:36px;flex:none}
+button{font:550 13px var(--font);cursor:pointer;border:none;background:none;color:inherit;padding:9px 12px;border-radius:8px;transition:background-color .15s,color .15s}
+button:hover{background:#d8e4fa}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.actions{gap:14px}.modes{background:#dfe7f3;padding:4px;border-radius:11px;gap:2px}
+.modes button{color:#526382;line-height:1.2;padding:8px 13px}
+.modes button[aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 4px #1328521a;color:var(--ink)}
+#print{display:flex;gap:7px;align-items:center}
+#intro{padding:29px 0 25px}
+.kicker{color:var(--blue);font:650 13px/1.6 var(--display);letter-spacing:.06em}
+h1,h2,p{margin:0}
+h1{text-wrap:balance;font:650 clamp(28px,3.2vw,42px)/1.3 var(--display);letter-spacing:-.035em;margin:7px 0}
+#desc{color:var(--sub);font-size:15px;max-width:930px}
+.scope{border:1px solid var(--line);border-radius:18px;background:var(--sheet);box-shadow:0 4px 16px #19386906;overflow:hidden}
+.toolbar{padding:19px 23px;gap:16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+h2{font-size:19px;line-height:1.35;letter-spacing:-.025em;font-weight:650}
+.toolbar small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+.jumps{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.jumps button{background:var(--ground);color:#294061;display:flex;gap:5px;align-items:center}
+.jumps button:hover{color:var(--blue);background:#e1ebff}
+.jumps button svg{height:14px;width:14px}
+.trackbox{display:grid;grid-template-columns:177px minmax(0,1fr);padding:0 24px;gap:4px}
+.labels{padding-top:32px}
+.track{height:93px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.track:first-child{height:118px}
+.track-label,.track-note,.legend,.measure{font-size:12px;color:var(--sub)}
+.track-label{font-size:13px;color:var(--ink);font-weight:600}
+.track-note{font-size:11px;line-height:1.4}
+.legend{margin-top:3px;gap:6px}
+.legend i{display:block;width:12px;height:3px;border-radius:2px;background:var(--blue)}
+.legend.aux i{background:var(--teal)}
+.legend b{font:600 16px var(--nums);color:var(--blue);margin-left:4px}.legend.aux b{color:var(--teal)}
+.num{font:650 24px/1.4 var(--display);letter-spacing:-.04em;color:var(--blue)}
+.num.audio{color:var(--orange)}
+.plot{min-width:0;position:relative;height:371px;outline-offset:-1px;border-radius:5px;cursor:crosshair;touch-action:pan-y}
+.plot svg{width:100%;height:100%;display:block;overflow:visible}
+.plot .grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.plot .ticks{font:11px var(--nums);fill:var(--sub);letter-spacing:-.1px}
+#pin{pointer-events:none;position:absolute;top:6px;left:30px;white-space:nowrap;color:var(--sheet);background:var(--ink);padding:4px 8px;font:500 11px/16px var(--nums);border-radius:6px;text-align:center}
+.cursorline{flex-wrap:wrap;gap:12px 24px;padding:15px 24px;background:#f6f9fd;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.cursorline strong{font-family:var(--nums);font-weight:600;color:var(--ink)}
+.cursorline .hint{margin-left:auto;font-size:12px}
+.block{margin-top:38px}
+.section-title{justify-content:space-between;gap:16px;margin-bottom:13px}
+.section-title small{color:var(--sub)}
+#events{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:14px}
+#events:empty{display:none}
+#events button{color:#804022;font-size:12px;font-weight:550;padding:6px 9px;background:#fff7ee;border:1px solid #ebd9c5}
+#events button:hover,#events button[aria-pressed="true"]{color:#642704;background:#ffebd5;border-color:#e9b687}
+#finding{margin-top:18px;padding:2px 4px 2px 16px;border-left:3px solid var(--teal);font-size:14px;color:#334866;line-height:1.8}
+#finding b{color:var(--ink);font-weight:650}
+table{width:100%;font-size:14px;border-spacing:0;border-collapse:collapse}
+td,th{text-align:left;font-weight:450;vertical-align:middle;padding:11px 18px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);background:#f6f9fe;font-weight:550;font-size:13px}
+th:not(:first-child),td:not(:first-child){text-align:right}
+td:not(:first-child){font-family:var(--nums);font-size:13px}
+tr:last-child td{border-bottom:0}
+tr td:first-child{width:46%;color:#354968}
+tr td.current{background:#f2f7ff;color:#1a479f;font-weight:550}
+tr th.current{background:#e5efff;color:#1a479f}
+tr td:first-child small{font-size:12px;color:var(--sub);margin-left:9px}
+.notes{font-size:13px;color:var(--sub);line-height:1.9;padding-top:18px}
+.notes p+p{margin-top:6px}
+footer{display:flex;justify-content:space-between;gap:15px;font-size:12px;color:var(--sub);margin-top:32px;padding-top:15px;border-top:1px solid #d4deea}
+[hidden]{display:none!important}
+@media(max-width:740px){
+main{padding:0 16px 22px}header{min-height:66px;gap:8px;flex-wrap:wrap;padding:14px 0}.brand{font-size:21px;gap:7px}.brand span{padding-left:10px;font-size:13px}.logo{width:30px;height:30px}
+.actions{gap:4px}.modes button{font-size:12px;padding:8px 10px}#print{display:none}#intro{padding:23px 2px 20px}.kicker{font-size:11px}#desc{font-size:14px}
+.toolbar{padding:15px 14px;align-items:flex-start;flex-direction:column;gap:11px}.toolbar small{font-size:11px}
+.jumps{gap:6px}.jumps button{font-size:12px;padding:8px}
+.trackbox{grid-template-columns:106px minmax(0,1fr);padding:0 11px;gap:0}
+.track-label{font-size:11px}.track-note{font-size:10px}.legend{font-size:11px;gap:4px}.legend i{width:8px}.legend b{font-size:13px;margin-left:0}.num{font-size:21px}
+.cursorline{gap:7px 14px;padding:12px 14px;font-size:12px}.cursorline .hint{display:none}
+#finding{margin-top:16px;padding-left:12px;font-size:13px}.section-title{align-items:baseline}.section-title small{font-size:11px}.block{margin-top:27px}
+h2{font-size:17px}
+td,th{font-size:12px;padding:10px 9px}td:not(:first-child){font-size:11px;overflow-wrap:anywhere}tr td:first-child{width:40%}tr td:first-child small{margin:0;display:block;font-size:10px}.notes{font-size:12px}footer{font-size:11px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ @page{margin:12mm}body{background:white}main{padding:0}header{min-height:55px}.actions,.jumps,.cursorline .hint{display:none}
+ .scope{box-shadow:none;break-inside:avoid}.block{break-before:page;margin-top:0}#intro{padding:20px 0}#finding{font-size:13px}
+ .notes{font-size:11px}td,th{padding:7px 12px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" class="logo"><rect width="40" height="40" rx="11" fill="#142342"/><path d="M6 10H14L24 20L14 30H6L16 20Z" fill="#86e5d6"/><path d="M16 10H24L34 20L24 30H16L26 20Z" fill="#789eff"/></svg>PSFlow<span>串流稳定性</span></div>
+ <div class="actions"><div class="modes" id="runs" role="group" aria-label="测试轮次"></div><button id="print"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg>打印报告</button></div>
+</header>
+<section id="intro" aria-live="polite">
+<div class="kicker" id="profile"></div>
+<h1 id="title"></h1>
+<p id="desc"></p>
+</section>
+<section class="scope" aria-labelledby="scope-title">
+ <div class="toolbar"><div><h2 id="scope-title">串流时间轴</h2><small>每段约 10 秒，移动指针或用左右键查看</small></div>
+ <div class="jumps">
+ <button id="peakVideo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 11H4L6 3L9 13L11 7H15"/></svg>定位视频长间隔最多处</button>
+ <button id="peakAudio"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V10M5 3V13M8 1V15M11 4V12M14 6V10"/></svg>定位补静音最多处</button>
+ </div></div>
+ <div class="trackbox">
+  <div class="labels">
+   <div class="track"><span class="track-label">视频帧率 · fps</span><div class="legend"><i></i>解码 <b id="decVal"></b></div><div class="legend aux"><i></i>提交 <b id="gpuVal"></b></div></div>
+   <div class="track"><span class="track-label">视频到达间隔</span><span class="num" id="holdVal"></span><span class="track-note">≥ 100 毫秒的次数</span></div>
+   <div class="track"><span class="track-label">音频补静音</span><span class="num audio" id="audioVal"></span><span class="track-note">占输出时间的比例</span></div>
+  </div>
+  <div class="plot" id="plot" tabindex="0" role="slider" aria-label="查看时间段" aria-valuemin="1"><svg aria-hidden="true" id="chart"></svg><div id="pin"></div></div>
+ </div>
+ <div class="cursorline"><span>码率 <strong id="rateVal"></strong></span><span>接收缺帧 <strong id="lossVal"></strong></span><span>本地跳帧 <strong id="skipVal"></strong></span><span>音频欠载 <strong id="underVal"></strong></span><span class="hint">数值对应选中时段</span></div>
+</section>
+<div id="events" aria-label="定位音频事件"></div>
+<p id="finding"></p>
+<section class="block">
+ <div class="section-title"><h2>整段实测数据</h2><small>测试时关闭自动重连</small></div>
+ <div class="scope"><table id="summary"></table></div>
+ <div class="notes">
+  <p id="starts"></p><p id="detail"></p><p id="displayInfo"></p><p id="outputInfo"></p><p id="comparison"></p>
+  <p>帧率按实际连接时长计算，包含首帧等待。视频到达间隔按相邻压缩视频帧进入 PSFlow 的时间计算。接收缺帧取自串流核心的报告，本地跳帧指播放器为避免延迟而放弃的画面。两者都不能直接换算成网络丢包率。</p>
+  <p>后台窗口可能没有上屏回调。图中“提交”表示 Mac 将画面交给图形系统的速率，无法推断屏幕实际显示帧率。音频补静音按开始播放后缓冲不足、需要填零的时长计算。测试使用静音模式，未评估主观听感或音画同步。</p>
+  <p>测试不发送手柄输入，不录制画面或声音。没有主动启动游戏，场景复杂度会影响实际码率和表现。结果只对应本次局域网环境。</p>
+ </div>
+</section>
+<footer><span>PSFlow for Mac　·　局域网直连 PS5</span><span>离线报告　/　不含账号或主机地址</span></footer>
+<noscript>请在启用 JavaScript 的本机浏览器中打开报告。页面不会访问网络。</noscript>
+</main>
+<script id="data" type="application/json">__PSFLOW_MEASUREMENTS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const source=JSON.parse($('data').textContent), runs=source.sessions;
+let index=runs.length-1, groupIndex=0, plotInfo=null;
+const fmt=(n,k=1)=>n==null?'—':n.toFixed(k);
+const count=n=>n.toLocaleString('zh-CN');
+const pct=n=>n==null?'—':fmt(n,2)+'%';
+const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t)%60).padStart(2,'0');
+const duration=t=>{const a=Math.floor(t/60),b=Math.floor(t%60);return (a?a+' 分钟':'')+((!a||b)?(a?' ':'')+b+' 秒':'')};
+const version=(s,i)=>((runs.length===1?'本轮':i?'复测':'首测')+(s.version?'  '+s.version:''));
+const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
+const labelStatus=s=>({completed:'完成',dropped:'意外断开',partial:'测试中',incomplete:'结束时数据异常',interrupted:'已中止'}[s.status]);
+const plot=$('plot'), chart=$('chart');
+function summaryTable(){
+ const columns=[
+  ['连接时长',s=>duration(s.t)],
+  ['会话结束状态',labelStatus],
+  ['全程 1080p 直出',s=>s.native?'是':'未确认'],
+  ['硬件解码',s=>s.hw?'是':'未确认'],
+  ['目标码率',s=>fmt(s.target/1000,0)+' Mbps'],
+  ['解码总帧数',s=>count(s.decoded)],
+  ['平均解码帧率',s=>fmt(s.decode,2)+' fps'],
+  ['平均提交帧率',s=>fmt(s.gpu,2)+' fps'],
+  ['接收缺帧',s=>count(s.missing)+' 帧'],
+  ['解码错误',s=>count(s.errors)+' 次'],
+  ['接收端恢复帧',s=>count(s.recovered)+' 帧'],
+  ['本地跳帧',s=>count(s.skipped)+' 帧'],
+  ['视频到达间隔 <small>≥ 100 ms</small>',s=>count(s.in100)+' 次'],
+  ['每分钟长间隔 <small>≥ 100 ms</small>',s=>fmt(s.in100*60/s.t)+' 次'],
+  ['视频到达间隔 <small>≥ 250 ms</small>',s=>count(s.in250)+' 次'],
+  ['视频到达间隔 <small>≥ 1 秒</small>',s=>count(s.in1000)+' 次'],
+  ['最长视频到达间隔',s=>fmt(s.in_max)+' ms'],
+  ['最长解码输出间隔',s=>fmt(s.dec_max)+' ms'],
+  ['画面提交间隔 <small>≥ 1 秒</small>',s=>count(s.gpu1000)+' 次'],
+  ['最长画面提交间隔',s=>fmt(s.gpu_max)+' ms'],
+  ['平均视频码率',s=>fmt(s.mbps,2)+' Mbps'],
+  ['音频到达间隔 <small>≥ 100 ms</small>',s=>count(s.audio100)+' 次'],
+  ['最长音频到达间隔',s=>fmt(s.audio_max)+' ms'],
+  ['音频欠载',s=>count(s.underflows)+' 次'],
+  ['音频队列写满',s=>count(s.overflow)+' 次'],
+  ['累计补静音时长',s=>s.audioSeconds==null?'—':fmt(s.audioSeconds,2)+' 秒'],
+  ['补静音占比',s=>pct(s.padding)],
+  ['同条件对照时长',s=>s.comparison?duration(s.comparison.t):'—'],
+  ['对照时段 <small>旧策略推算补静音</small>',s=>s.comparison?pct(s.comparison.old):'—'],
+  ['对照时段 <small>实测补静音</small>',s=>s.comparison?pct(s.comparison.new):'—'],
+  ['单次最长补静音',s=>s.longAudio==null?'—':fmt(s.longAudio)+' ms'],
+  ['音频队列中位数',s=>s.queueMedian==null?'—':fmt(s.queueMedian)+' ms'],
+  ['音频队列 <small>第 95 百分位</small>',s=>s.queueP95==null?'—':fmt(s.queueP95)+' ms'],
+  ['输出消耗速率 <small>含补零</small>',s=>s.audioClockHz==null?'—':fmt(s.audioClockHz,1)+' Hz'],
+  ['输出采样时钟跳变',s=>s.outputBreaks==null?'—':count(s.outputBreaks)+' 次'],
+  ['应用驻留内存峰值',s=>fmt(s.peakRss)+' MiB']
+ ];
+ const cell=(tag,i,v)=>'<'+tag+(i===index?' class="current"':'')+'>'+v+'</'+tag+'>';
+ $('summary').innerHTML='<thead><tr><th scope="col">指标</th>'+runs.map((r,i)=>cell('th',i,version(r,i))).join('')+
+  '</tr></thead><tbody>'+columns.map(c=>'<tr><td>'+c[0]+'</td>'+runs.map((r,i)=>cell('td',i,c[1](r))).join('')+'</tr>').join('')+'</tbody>';
+}
+function choose(k){
+ index=k;
+ const s=runs[k],n=runs.length;
+ $('runs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(k===i)));
+ $('profile').textContent='PS5   /   '+(s.native?'1080p60':'请求 1080p60')+'   ·   '+(s.hevc?'HEVC':'自适应编码')+(s.native?'   ·   原始尺寸   ·   未启用插帧':'   ·   请检查下方实测尺寸');
+ const title={completed:'连续串流 '+duration(s.t)+'，未断链',partial:'已采样 '+duration(s.t)+'，测试进行中',dropped:'串流约 '+duration(s.t)+' 后断开',interrupted:'测试在 '+duration(s.t)+' 后中止',incomplete:'测试结束时音视频数据异常'};
+ $('title').textContent=title[s.status];
+ $('desc').textContent='平均解码 '+fmt(s.decode)+' fps，提交 '+fmt(s.gpu)+' fps。视频到达间隔最长 '+fmt(s.in_max,0)+' 毫秒，'+
+   (s.padding==null?'音频数据不足。':'音频补静音占比 '+pct(s.padding)+'。');
+ const c=source.common;
+ if(s.comparison && !s.comparison.complete){
+  const w=s.comparison;
+  $('finding').innerHTML='<b>前 '+duration(w.t)+' 的同条件对照</b>　按相同的到达量和播放请求，旧策略推算需要补静音 '+pct(w.old)+
+    '，新版实测 '+pct(w.new)+'。'+(s.overflow?'之后队列出现写满，后续数据只用于实测。':'后续数据未满足对照条件，只用于实测。');
+ }else if(s.referencePadding!=null && s.padding!=null){
+  $('finding').innerHTML='<b>相同到达节奏下的声音表现</b>　按本轮音频到达量和播放请求推算，旧策略需要补静音 '+pct(s.referencePadding)+
+    '，本轮实测为 '+pct(s.padding)+'。待播音频的中位时长为 '+fmt(s.queueMedian)+' 毫秒。';
+ }else if(n>1&&c.length===2&&c[0].padding!=null&&c[1].padding!=null){
+  const mins=Math.round(Math.min(c[0].t,c[1].t)/60);
+  $('finding').innerHTML='<b>对比两轮的前约 '+mins+' 分钟</b>　音频补静音从 '+pct(c[0].padding)+' 变为 '+pct(c[1].padding)+
+   '。同期音频到达间隔至少 100 毫秒的次数分别为 '+count(c[0].audio100)+' 和 '+count(c[1].audio100)+'。两轮在不同时间采样，网络负载会影响结果。';
+ }else{
+  $('finding').innerHTML='<b>视频间隔</b>　观察到 '+count(s.in100)+' 次至少 100 毫秒的到达间隔，其中 '+count(s.in250)+' 次达到 250 毫秒。'+
+    '平均帧率无法反映每次短暂停顿。';
+ }
+ $('starts').textContent=source.failedStarts?'另外记录到 '+source.failedStarts+' 次启动失败，均发生在首帧之前，未计入播放中的断链。':'计时从主机确认已连接开始。';
+ $('comparison').textContent=runs.some(r=>r.comparison)?
+   '同条件对照按复测期间相同的音频回调和样本数量模拟 0.3.3 的缓冲规则。若有队列写满，只比较首次写满之前的数据。两轮实测在不同时间进行，网络负载会影响结果。':'';
+ $('displayInfo').textContent=s.visibleIntervals?
+   '在前后两次采样均可见、间隔为 0.8 到 1.2 秒的 '+count(s.visibleIntervals)+' 段内，上屏回调速率中位数为 '+fmt(s.visibleMedian)+' fps。仅描述这些时段。':'';
+ if(s.gpu1000)$('displayInfo').textContent+='有 '+count(s.gpu1000)+' 次画面提交间隔达到 1 秒，其中 '+count(s.hiddenSubmitGaps)+' 次在窗口不可见时被采样记录。';
+ $('outputInfo').textContent=s.outputCallbacks?
+   '共 '+count(s.outputCallbacks)+' 次系统音频输出回调，其中 '+count(s.outputStamps)+' 次带有效采样时间。时钟跳变指相邻输出请求的采样序号不连续。'+
+   (s.muteVerified?'本轮每次采样时 PSFlow 的音量均为零。':'本轮有采样点未确认 PSFlow 静音。')+'统计取自应用内部的声音队列，未采集系统混音。':'';
+ $('detail').textContent='本轮共 '+count(s.samples)+' 个统计周期，窗口可见 '+count(s.visible)+' 个周期。'+
+   (s.queueMedian==null?'本轮没有采集音频队列长度。':'音频队列表示各采样点的待播时长，无法直接换算为音画偏差。')+
+   (s.maxSampleGap>2?'采样最大间隔为 '+fmt(s.maxSampleGap,2)+' 秒。':'')+
+   (s.restricted?'本轮有 '+s.restricted+' 个采样点处于主机限制画面共享状态。':'');
+ const eventBox=$('events');
+ eventBox.replaceChildren();
+ if(s.audioEvents.length){
+  const title=document.createElement('span');
+  title.textContent=s.audioEvents.length>6?'音频事件 · 前 6 个采样点':'音频事件 · 点击定位';
+  eventBox.appendChild(title);
+  s.audioEvents.slice(0,6).forEach(e=>{
+    const button=document.createElement('button');
+    const i=s.groups.findIndex(g=>g.hi>=e.t);
+    button.textContent=mmss(e.t)+'  '+[e.overflow?'队列写满 × '+e.overflow:'',e.jumps?'输出时钟跳变 × '+e.jumps:''].filter(Boolean).join(' · ');
+    button.dataset.index=String(i);
+    button.title='时间为检测到该事件的采样时刻';
+    button.onclick=()=>highlight(i);
+    eventBox.appendChild(button);
+  });
+ }
+ groupIndex=peak('in100');
+ summaryTable();draw();
+}
+function peak(key){
+ const a=runs[index].groups;
+ return a.reduce((j,g,i)=>(g[key]||0)>(a[j][key]||0)?i:j,0);
+}
+function draw(){
+ const groups=runs[index].groups,t=runs[index].t,w=Math.max(128,plot.clientWidth),h=371,left=w<390?29:39,right=w-4,len=right-left;
+ const centres=groups.map(g=>left+((g.lo+g.hi)/2/t)*len);
+ const bounds=groups.map(g=>left+g.lo/t*len);bounds.push(right);
+ const xraw=second=>left+second/t*len;
+ const lines=groups.flatMap(g=>[g.decode,g.gpu]);
+ let floor=Math.min(50,Math.floor(Math.min(...lines)/5)*5), top=Math.max(60,Math.ceil(Math.max(...lines)/5)*5);
+ if(top-floor>30){floor=0;top=Math.ceil(top/10)*10}
+ const vmin=36,vmax=137,videoY=y=>vmax-(y-floor)/(top-floor)*(vmax-vmin-6);
+ const limit=Math.max(2,Math.ceil(Math.max(...groups.map(g=>g.in100))/2)*2);
+ const maxAudio=Math.max(...groups.map(g=>g.padding||0));
+ const audioBound=maxAudio>5?Math.ceil(maxAudio/5)*5:Math.max(1,Math.ceil(maxAudio*2)/2);
+ const barsY=n=>229-n/limit*69,audioY=n=>322-n/audioBound*69;
+ let svg='';
+ const grid=(x0,y0,x1,y1)=>'<path class="grid" d="M'+x0+' '+y0+'L'+x1+' '+y1+'"/>';
+ const text=(x,y,s,align='end')=>'<text class="ticks" x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+s+'</text>';
+ const tickCount=w<320?2:w<595?4:6;
+ for(let i=0;i<=tickCount;i++){
+    const at=t*i/tickCount,x=xraw(at);
+    svg+=grid(x,36,x,329);
+    svg+=text(x,350,mmss(at),i===0?'start':i===tickCount?'end':'middle');
+ }
+ for(const y of [top,(top+floor)/2,floor]){
+    svg+=grid(left,videoY(y),right,videoY(y))+text(left-6,videoY(y)+4,y);
+ }
+ for(const y of [limit,limit/2,0])svg+=grid(left,barsY(y),right,barsY(y))+text(left-6,barsY(y)+4,y);
+ for(const y of [audioBound,audioBound/2,0])svg+=grid(left,audioY(y),right,audioY(y))+text(left-6,audioY(y)+4,y+'%');
+ const path=(key,fy)=>groups.map((g,i)=>(i?'L':'M')+centres[i].toFixed(2)+' '+fy(g[key]||0).toFixed(2)).join(' ');
+ const trace=(key,fy,col)=>'<path fill="none" stroke="'+col+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="'+path(key,fy)+'"/>';
+ svg+=trace('decode',videoY,'var(--blue)')+trace('gpu',videoY,'var(--teal)');
+ groups.forEach((g,i)=>{
+    if(g.in100===0)return;
+    const bw=Math.max(.7,Math.min(14,(bounds[i+1]-bounds[i])*.68));
+    svg+='<rect x="'+(centres[i]-bw/2)+'" y="'+barsY(g.in100)+'" width="'+bw+'" height="'+(229-barsY(g.in100))+'" rx="'+Math.min(1.6,bw/3)+'" fill="var(--blue)" opacity=".7"/>';
+ });
+ svg+='<path fill="var(--orange)" opacity=".11" d="'+path('padding',audioY)+'L'+centres.at(-1)+' 322L'+centres[0]+' 322Z"/>'+trace('padding',audioY,'var(--orange)');
+ svg+='<g id="cursor"></g>';
+ chart.setAttribute('viewBox','0 0 '+w+' '+h);chart.innerHTML=svg;
+ plotInfo={centres,bounds,left,len,videoY,barsY,audioY,w,t};
+ plot.setAttribute('aria-valuemax',groups.length);
+ highlight(groupIndex);
+}
+function highlight(i){
+ const data=runs[index].groups,v=plotInfo;
+ groupIndex=clamp(0,i,data.length-1);
+ $('events').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===groupIndex)));
+ const g=data[groupIndex],x=v.centres[groupIndex],span=mmss(g.lo)+' – '+mmss(g.hi);
+ $('decVal').textContent=fmt(g.decode);$('gpuVal').textContent=fmt(g.gpu);$('holdVal').textContent=count(g.in100);
+ $('audioVal').textContent=pct(g.padding);$('rateVal').textContent=fmt(g.mbps,2)+' Mbps';$('lossVal').textContent=count(g.missing);
+ $('skipVal').textContent=count(g.skips);$('underVal').textContent=count(g.underflows);
+ $('pin').textContent=span;
+ $('pin').style.left=clamp(0,x-$('pin').offsetWidth/2,v.w-$('pin').offsetWidth)+'px';
+ const dot=(y,col)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+ const a=v.bounds[groupIndex],b=v.bounds[groupIndex+1];
+ $('cursor').innerHTML='<rect x="'+a+'" y="34" width="'+Math.max(1,b-a)+'" height="294" fill="var(--blue)" opacity=".055"/>'+
+    '<path d="M'+x+' 30V329" stroke="var(--ink)" stroke-width="1.1" opacity=".8"/>'+
+    '<path d="M'+(x-4)+' 30h8l-4 5z" fill="var(--ink)"/>'+
+    dot(v.videoY(g.decode),'var(--blue)')+dot(v.videoY(g.gpu),'var(--teal)')+dot(v.barsY(g.in100),'var(--blue)')+dot(v.audioY(g.padding||0),'var(--orange)');
+ plot.setAttribute('aria-valuenow',String(groupIndex+1));
+ plot.setAttribute('aria-valuetext',span+'，解码 '+fmt(g.decode)+' 帧每秒，提交 '+fmt(g.gpu)+' 帧每秒，视频到达间隔至少 100 毫秒共 '+g.in100+' 次，补静音 '+pct(g.padding));
+}
+function aim(e){
+ if(!plotInfo)return;
+ const x=e.clientX-plot.getBoundingClientRect().left, edge=plotInfo.bounds;
+ let i=edge.findIndex(b=>b>x)-1;
+ if(i===-2)i=edge.length-2;
+ highlight(i);
+}
+plot.addEventListener('pointermove',aim);
+plot.addEventListener('pointerdown',e=>{plot.focus({preventScroll:true});aim(e)});
+plot.addEventListener('keydown',e=>{
+ const next={ArrowRight:groupIndex+1,ArrowLeft:groupIndex-1,ArrowUp:groupIndex+1,ArrowDown:groupIndex-1,Home:0,End:runs[index].groups.length-1,PageUp:groupIndex+6,PageDown:groupIndex-6};
+ if(Object.hasOwn(next,e.key)){e.preventDefault();highlight(next[e.key]);}
+});
+$('peakVideo').onclick=()=>highlight(peak('in100'));
+$('peakAudio').onclick=()=>highlight(peak('padding'));
+$('print').onclick=()=>window.print();
+if(runs.length===1)$('runs').hidden=true;
+runs.forEach((r,i)=>{
+ const b=document.createElement('button');b.textContent=version(r,i);b.onclick=()=>choose(i);$('runs').appendChild(b);
+});
+choose(index);
+new ResizeObserver(()=>draw()).observe(plot);
+window.addEventListener('beforeprint',draw);
+window.addEventListener('afterprint',draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>PSFlow · 播放对照</title>
+<style>
+:root{--paper:#f5f7fa;--ink:#142743;--blue:#2453ac;--teal:#008472;--muted:#53667d;--rule:#d8e0e9;--lower:#eaf0f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:0 auto;padding:0 14px 42px}
+header,.inline,.toolbar,.heading,.legend,.scale,.numbers,.brand{display:flex;align-items:center;gap:12px}
+header,.toolbar,.heading{justify-content:space-between}
+header{padding:21px 0 18px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:720;color:var(--ink)}
+.brand svg{width:36px}
+header b{color:var(--blue);letter-spacing:.4px;font-size:12px;font-weight:590;margin-left:4px}
+h1,h2,h3,p{margin:0}
+.intro{padding:27px 0 24px}
+h1{font-size:clamp(26px,3vw,35px);line-height:1.33;letter-spacing:-.03em}
+.intro p{margin-top:8px;color:var(--muted)}
+.controls{margin-bottom:12px}
+.toolbar{flex-wrap:wrap;gap:10px}
+.shortcuts{display:flex;flex-wrap:wrap;gap:5px}
+button,select{border:1px solid var(--rule);border-radius:8px;font:inherit;font-size:14px;padding:8px 13px;background:white;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #4384db;outline-offset:3px}
+select{padding-right:8px;max-width:100%}
+.card{background:white;border-radius:15px;border:1px solid var(--rule);overflow:hidden}
+.heading{align-items:baseline;flex-wrap:wrap;gap:4px;padding:22px 26px 5px}
+h2{font-size:20px;letter-spacing:-.02em}
+small,.note,.explain,.legend,.scale,.trial th,.sub{font-size:13px;color:var(--muted)}
+.note{padding:0 26px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;margin-top:20px}
+.chart,.metrics{padding:0 26px}
+.chart{border-right:1px solid var(--rule)}
+h3{font-size:15px}
+.legend{font-size:12px;gap:13px;margin:3px 0 14px}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px}
+.a{background:var(--blue)}
+.b{background:var(--teal)}
+.t{background:#dce3eb}
+.track{width:100%;height:20px;display:flex;background:#eff3f7;border-radius:4px;overflow:hidden;position:relative}
+.track i{display:block}
+.row{margin-top:12px}
+.numbers{justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px;white-space:nowrap}
+.numbers b{font-size:20px;line-height:1.3;color:var(--ink)}
+.num{font-weight:650;color:var(--ink)}
+.scale{justify-content:space-between;font-size:11px;margin-top:5px}
+table{border-collapse:collapse;border-spacing:0;width:100%;text-align:right;white-space:nowrap}
+th,td{padding:6px 10px;font-size:14px;border-bottom:1px solid #edf0f4}
+th{font-size:12px;font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+.metrics tr:last-child td{border:0}
+.metrics td:last-child{font-weight:650}
+.metrics .unit{color:var(--muted);font-size:12px}
+.insight{color:#1f4f5b;background:#edf8f6;margin:22px 26px;border-left:3px solid var(--teal);padding:11px 16px;font-size:14px}
+.detail{border-top:1px solid var(--rule);padding:16px 26px 23px}
+summary{cursor:pointer;font-weight:610;list-style-position:outside;margin-left:17px}
+.scroll{overflow:auto;padding-top:12px}
+.trial td,.trial th{padding:7px 10px;font-size:13px}
+.trial td:last-child,.trial th:last-child{padding-right:1px}
+.trial .even{background:#f7f9fc}
+.explain{font-size:13px;padding-top:10px;line-height:1.75}
+footer{margin:22px 4px}
+footer p{margin:5px 0}
+a{color:var(--blue);text-underline-offset:3px}
+@media(max-width:870px){.grid{grid-template-columns:1fr}.chart{border:none}.metrics{margin-top:14px}.toolbar select{width:100%}.shortcuts{flex:1}.shortcuts button{flex:1;white-space:nowrap}.numbers{justify-content:flex-start;gap:12px}.numbers b{margin-left:auto}.chart,.metrics{padding:0 18px}.insight{margin:18px}.heading{padding:18px 18px 5px}.note,.detail{padding-inline:18px}}
+@media(max-width:530px){main{padding:0 2px 18px}.brand{gap:6px;font-size:18px}.brand b{font-size:10px}header{padding:12px 0;font-size:11px}.brand svg{width:26px}.intro{padding:20px 0}.intro p{font-size:13px}h2{font-size:17px}.numbers,.note{font-size:12px}.numbers b{font-size:17px}.shortcuts button{font-size:12px;padding:8px 6px}.numbers{gap:7px}.metrics td{font-size:13px}.metrics td,.metrics th{padding-inline:4px}.chart,.metrics{padding-inline:13px}.note,.heading,.detail{padding-inline:13px}.insight{margin:15px 13px;font-size:13px}.legend{gap:9px}}
+@media print{body{background:white}main{width:100%}.controls{display:none}.card{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 38 30" fill="none" aria-hidden="true"><path d="M2 16h5l5-12 6 22 6-19 4 9h7" stroke="#2453ac" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="35" cy="16" r="3" fill="#008472"/></svg>PSFlow <b>播放实验</b></div>
+<span>0.5.1　→　0.5.2</span>
+</header>
+<div class="intro"><h1>补帧超时，先显示原帧</h1>
+<p>同一台 Mac 上交替测试两个版本。12 个场景，每版各测 3 次，共 72 次。每次预热 2 秒后计量 5 秒，未连接 PS5。</p></div>
+<div class="controls toolbar">
+<div class="shortcuts" role="group" aria-label="常用场景">
+<button data-case="2">补帧受阻</button><button data-case="9">日常单屏</button><button data-case="1">收帧空档</button><button data-case="11">静止去重</button>
+</div>
+<select id="scene" aria-label="全部十二组条件"></select>
+</div>
+<section class="card" aria-live="polite">
+<div class="heading"><h2 id="title"></h2><small id="meta"></small></div>
+<p id="desc" class="note"></p>
+<div class="grid">
+<div class="chart">
+<h3>每秒变化的画面</h3>
+<div class="legend"><span><i class="a"></i>变化原帧</span><span><i class="b"></i>有效补帧</span><span>单位为张 / 秒</span></div>
+<div id="bars"></div><div class="scale"><span>0</span><span id="mid"></span><span id="limit"></span></div>
+<p class="explain">按每秒变化张数取中间一轮，展示其中的原帧和补帧。重复画面不计入色条。</p>
+</div>
+<div class="metrics"><table aria-label="延迟与更新间隔"><thead><tr><th>显示情况</th><th>0.5.1</th><th>0.5.2</th></tr></thead><tbody id="metrics"></tbody></table></div>
+</div>
+<div id="insight" class="insight"></div>
+<div class="detail"><details open><summary>逐次读数与波动</summary>
+<div class="scroll"><table class="trial"><thead><tr><th>轮次</th><th>版本</th><th>上屏 / 秒</th><th>变化 / 秒</th><th>原帧 / 秒</th><th>补帧 / 秒</th><th>首变 ms</th><th>原帧 ms</th><th>原帧 P95</th><th>≥50 ms</th><th>≥100 ms</th></tr></thead><tbody id="trials"></tbody></table></div>
+<p class="explain">上方汇总的耗时与速率取三轮中位数，长间隔次数为三个窗口合计。逐次读数按实际执行顺序排列。P95 表示约 95% 样本不超过该值，横线表示没有适用样本。</p>
+</details></div>
+</section>
+<footer class="explain">
+<h3>如何解读</h3>
+<p id="device"></p>
+<p>“首变”从 Mac 收到完整压缩帧到该组第一次可检测的变化上屏，可能先看到补帧。完全跳过的组没有样本。“原帧”耗时只计确认上屏的原图。均不含网络、手柄或主机渲染。间隔只比较同一窗口内相邻的变化画面。静止时没有变化间隔。</p>
+<p>上屏按 <a href="https://developer.apple.com/documentation/metal/mtldrawable/presentedtime">Metal 的显示时间</a> 确认，变化按最终画面的亮度和色度估计。双画面只统计右侧。读数受画面内容和时序影响，不能直接推算游戏帧率或端到端延迟。</p>
+<p>0.5.2 参考了 <a href="https://github.com/chiaki-ng/chiaki-ng-swift/blob/42b67b83ab809ceb09a614e16bc621eb0c26e47f/Sources/Video/PendingFrames.hpp#L65-L103">chiaki-ng-swift 的原帧优先队列</a> 和 <a href="https://github.com/moonlight-stream/moonlight-qt/blob/814b60ba7fa32b7cffbc2f17f1372f0360f672cc/app/streaming/video/ffmpeg-renderers/pacer/pacer.cpp#L393-L449">Moonlight 的积压控制</a>。人造阻塞只用于压力测试，实际游戏中两类问题可同时出现。</p>
+</footer>
+</main>
+<script>
+'use strict';
+const data=/*TRIALS*/[];
+const el=id=>document.getElementById(id);
+const index=new Map(), groups=[];
+for(const row of data){
+ const key=[row.target,row.burst,row.paired,row.source].join('/');
+ if(!index.has(key)){index.set(key,groups.length);groups.push([]);}
+ groups[index.get(key)].push(row);
+}
+const patterns=['匀速送帧','每秒一次约 117 ms 空档','轻微到达抖动','每秒一次约 133 ms 空档','补帧任务受阻'];
+const directions=['按 60 Hz 均匀送入视频，观察同片播放的速度与帧间隔。','每次暂停后，先以约 3.5 ms 间隔密集送帧，再恢复常规节奏。','各帧计划到达时间偏离均匀节奏 −6 至 +7 ms。','恢复时先以约 1 ms 间隔送入 8 帧，检查积压后的追赶。','每 6 组补帧中有 1 组额外等约 30 ms，模拟计算结果迟到。'];
+function title(r){return r.source?patterns[r.burst]+' · 每秒 '+r.source+' 张不同画面':'静止画面 · 轻微压缩噪声';}
+function meta(r){return (r.paired?'左右对照':'单画面')+'　目标 '+r.target+' fps';}
+function median(a){return a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];}
+function sum(a){return a.reduce((p,v)=>p+v,0);}
+function elem(tag,text,cls){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x;}
+function draw(i){
+ el('scene').value=String(i);
+ document.querySelectorAll('button[data-case]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.case)===i));
+ const rows=groups[i],r=rows[0],sets=['0.5.1','0.5.2'].map(v=>rows.filter(a=>a.version===v));
+ const scale=Math.max(r.target,Math.ceil(Math.max(...rows.map(a=>a.changed))/10)*10);
+ el('title').textContent=title(r);el('meta').textContent=meta(r);
+ el('desc').textContent=r.source?directions[r.burst]:'连续传输相同的画面并加入少量噪声，检查是否把重复画面误算为变化。';
+ el('mid').textContent=scale/2;el('limit').textContent=scale;el('bars').replaceChildren();
+ for(const set of sets){
+  const row=set.slice().sort((a,b)=>a.changed-b.changed)[1];
+  const box=elem('div','','row'),label=elem('div','','numbers'),bar=elem('div','','track');
+  label.append(elem('span',row.version,'num'),elem('span',row.originals.toFixed(1)+' 原帧 + '+row.useful.toFixed(1)+' 补帧'),elem('b',row.changed.toFixed(1)));
+  for(const [v,c] of [[row.originals,'a'],[row.useful,'b']]){const part=elem('i','',c);part.style.width=(100*v/scale)+'%';bar.append(part);}
+  box.append(label,bar);el('bars').append(box);
+ }
+ const metrics=[['确认上屏','张/秒','shown'],['首张变化均值','ms','firstMean'],['原帧上屏均值','ms','meanMS'],['原帧上屏 P95','ms','p95'],['变化间隔 P95','ms','gap95'],['间隔 ≥ 25 ms','次','over25'],['间隔 ≥ 50 ms','次','over50'],['间隔 ≥ 100 ms','次','over100']];
+ el('metrics').replaceChildren();
+ for(const [name,unit,key] of metrics){
+  const tr=elem('tr',''),td=elem('td',name+' ');td.append(elem('span',unit,'unit'));tr.append(td);
+  for(const set of sets){
+   const valid=!['firstMean','gap95','over25','over50','over100'].includes(key)||r.source>0;
+   const values=set.map(a=>a[key]);
+   tr.append(elem('td',!valid?'—':key.startsWith('over')?sum(values):median(values).toFixed(1)));
+  }
+  el('metrics').append(tr);
+ }
+ el('trials').replaceChildren();
+ for(const a of rows){
+  const tr=elem('tr','',a.round%2?'even':'');
+  const values=[a.round+1,a.version,...[a.shown,a.changed,a.originals,a.useful].map(n=>n.toFixed(1)),a.firstCount?a.firstMean.toFixed(1):'—',a.meanMS.toFixed(1),a.p95.toFixed(1),a.source?a.over50:'—',a.source?a.over100:'—'];
+  for(const v of values)tr.append(elem('td',v));el('trials').append(tr);
+ }
+ const pair=(key,total=false)=>sets.map(set=>{const a=set.map(x=>x[key]);return total?sum(a):median(a).toFixed(1);}).join(' → ');
+ let insight='两版每秒变化画面中位数为 '+pair('changed')+' 张，原帧平均上屏耗时为 '+pair('meanMS')+' ms。三次短测会有波动，建议结合逐次结果查看。';
+ if(r.burst===4)insight='变化原帧为 '+pair('originals')+' 张/秒。各 15 秒的计量窗口内，变化间隔达到 50 ms 的次数为 '+pair('over50',true)+'。新版允许原帧先显示。间隔达到 25 ms 的次数为 '+pair('over25',true)+'，短停顿仍需关注。';
+ if(r.burst===1||r.burst===3)insight='各 15 秒内，变化间隔达到 100 ms 的次数为 '+pair('over100',true)+'。原帧还没到达时，客户端缺少生成下一组画面的信息。';
+ if(!r.source)insight='上屏为 '+pair('shown')+' 张/秒，变化为 '+pair('changed')+' 张/秒。静止时的变化数为零是预期表现。';
+ el('insight').textContent=insight;
+}
+groups.forEach((g,i)=>el('scene').add(new Option(['匀速','117 ms 空档','轻抖动','133 ms 空档','补帧受阻'][g[0].burst]+' · '+(g[0].source?g[0].source+' → '+g[0].target:'静止去重')+' · '+(g[0].paired?'对照':'单屏'),String(i))));
+el('scene').addEventListener('change',e=>draw(+e.target.value));
+document.querySelectorAll('button[data-case]').forEach(b=>b.addEventListener('click',()=>draw(Number(b.dataset.case))));
+if(data.length){
+ el('device').textContent='屏幕最高 '+data[0].display+' Hz，1080p60 HEVC 硬解，关闭超分。窗口显示面积很小，每侧渲染 1920 × 1080。全屏负载与网络串流可能有不同表现。';
+ draw(2);
+}
+</script>
+</body>
+</html>

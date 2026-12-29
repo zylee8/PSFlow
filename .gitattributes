@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.a binary
+*.tar.gz binary
+*.png binary
+*.pb binary
+vendor/** linguist-vendored
+reports/*.csv linguist-generated

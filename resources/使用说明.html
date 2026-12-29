@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PSFlow · 采集卡和局域网串流指南</title>
+<style>
+:root{color-scheme:dark;--fg:#eaf1fb;--dim:#a8bacd;--accent:#81e9cf;--line:#303947;--surface:#19202a}*{box-sizing:border-box}
+body{margin:0 auto;max-width:870px;background:#10151d;color:var(--fg);font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:35px 30px 64px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:4px}nav,footer{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:14px}nav a{text-decoration:none}nav strong{font-size:22px;letter-spacing:-.7px;margin-right:auto}nav strong span{color:var(--accent)}
+header{margin:38px 0 32px;background:radial-gradient(ellipse at 95% 150%,#31436b,transparent 67%),linear-gradient(110deg,#203b40,#18262f);border-radius:22px;padding:30px 36px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,39px);line-height:1.32;margin-bottom:11px;letter-spacing:-1.5px}h2{font-size:24px;letter-spacing:-.5px;margin:40px 0 20px}h3{font-size:17px}p{color:var(--dim)}p+p{margin-top:10px}b,strong{font-weight:630;color:var(--fg)}header p{color:#d2e8ee}header small{display:block;color:var(--accent);font-weight:600;letter-spacing:1px;margin-bottom:9px}
+ol{counter-reset:steps;list-style:none;padding:0}li{position:relative;padding:0 0 24px 48px}li:last-child{padding-bottom:0}li::before{counter-increment:steps;content:counter(steps);position:absolute;top:0;left:0;width:31px;line-height:31px;text-align:center;color:var(--accent);background:#213d3e;border-radius:10px;font-weight:600}
+aside{background:var(--surface);border-left:3px solid var(--accent);padding:14px 19px;color:var(--dim);font-size:15px;border-radius:2px 13px 13px 2px;margin:24px 0}
+table{border-collapse:collapse;width:100%;text-align:left;margin:14px 0 20px;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 12px}th{font-weight:550;color:var(--accent);background:var(--surface)}td:nth-child(1){font-weight:550}td:nth-last-child(1){color:var(--dim)}kbd{display:inline-block;font:500 14px/1.6 ui-monospace,monospace;border:1px solid #3a4759;border-radius:6px;min-width:26px;text-align:center;padding:1px 6px;background:var(--surface)}
+footer{border-top:1px solid var(--line);margin-top:45px;padding-top:20px;gap:8px 16px;color:var(--dim)}footer p{flex-basis:100%;font-size:13px}section{scroll-margin:20px}small{color:var(--dim)}
+@media(max-width:570px){body{padding:18px 17px 32px}header{padding:24px 20px}nav{gap:12px}nav a{font-size:13px}li{padding-left:41px}th,td{padding:7px 5px;font-size:14px}}
+@media print{:root{color-scheme:light;--fg:#102430;--dim:#253441;--accent:#0a6552;--line:#c9d6d9;--surface:#f0f5f4}body{background:white;font-size:12pt}header,li::before,kbd{background:#edf3f4}header p{color:#253441}header{margin:0}nav{display:none}li,tr{break-inside:avoid}}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:23px 0 18px}
+.paths a{background:#111e29c9;border:1px solid #68878c66;border-radius:14px;padding:16px 19px;text-decoration:none;display:grid;gap:4px}
+.paths a:hover,.paths a:focus-visible{border-color:var(--accent)}
+.paths span{font-size:14px;color:var(--dim);line-height:1.7}
+.paths strong{color:var(--accent);font-size:17px}
+details{padding:13px 0;border-bottom:1px solid var(--line)}
+details p{margin:10px 0 0 21px;font-size:15px}
+summary{cursor:pointer;font-weight:550}
+details[open] summary{color:var(--accent)}
+@media(max-width:610px){.paths{grid-template-columns:1fr}header{padding:22px 18px}}
+@media print{.paths a{background:none}details>*{display:block}}
+</style></head>
+<body>
+<nav><strong><span>»</span> PSFlow</strong><a href="#card">采集卡</a><a href="#pair">串流</a><a href="#fix">常见问题</a><a href="#control">操作</a><a href="#data">隐私</a></nav>
+<header><small>MAC 版 · 0.7.0</small><h1>在 Mac 上玩 PS5</h1><p>两种连接方式任选一种。都可以直接播放和自动补帧，无需启动 OBS 或 PS Remote Play。</p>
+<div class="paths"><a href="#card"><strong>有绿联采集卡 →</strong><span>通过 HDMI 和 USB 连接<br>手柄留在 PS5，无需账号配对</span></a><a href="#pair"><strong>用局域网串流 →</strong><span>PS5 和 Mac 连同一个路由器<br>用 Mac 的手柄或键盘操作</span></a></div>
+<small>适用于 Apple 芯片 Mac，macOS 15.5 或更高版本。解压后打开完整的 PSFlow.app。此开发版为本机签名，尚未通过 Apple 公证，其他 Mac 可能提示无法验证开发者。</small></header>
+<section id="card"><h2>用采集卡直接玩</h2>
+<ol>
+<li><h3>接好两根线，手柄留在 PS5</h3><p>PS5 的 HDMI 输出接采集卡的 <b>HDMI IN</b>。用 USB 数据线把采集卡接到 Mac。打开 PS5。当前支持绿联 UGREEN 25173。</p></li>
+<li><h3>选「采集卡直连」，点「播放画面和声音」</h3><p>首次打开时如果检测到这张卡，会优先显示采集卡页面。看到「采集卡已接入」说明 Mac 已识别 USB 设备，开始播放后才会检查视频信号。无需主机 IP、PSN、配对码或录屏权限。</p></li>
+<li><h3>首次使用按系统提示允许权限</h3><p>「相机」用于采集卡视频。「麦克风」用于采集卡的 HDMI 声音。PSFlow 只读取指定型号的 USB 设备，不会切到 Mac 的内置摄像头或麦克风。系统的授权机制见 <a href="https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media" rel="noreferrer">Apple 说明</a>。</p></li>
+</ol>
+<aside><b>只想看画面？</b>　选择「仅播放画面」可跳过音频授权。播放时点「启用声音」或按 <kbd>⌘ U</kbd> 可随时开声。点「关闭声音」或选择仅播放画面后，会记住这个选择。若 OBS 已在监听声音，请只保留一路，避免回声。</aside>
+<p>点「停止采集」返回首页。<kbd>⌘ I</kbd> 可快速打开或关闭采集。快捷打开只在曾成功开启声音、音量大于零且系统权限仍有效时恢复音频。首次想听到声音，推荐直接点「播放画面和声音」。</p>
+<details><summary>手柄接 Mac，也想用采集卡的画面</summary><p>先按下方步骤建立局域网串流，再按 <kbd>⌘ I</kbd>。看到「采集卡画面 · 串流声音与手柄」后，画面走 HDMI，声音和手柄仍使用串流。再次按下可切回串流画面。单独使用采集卡时，Mac 键盘和手柄无法控制 PS5。</p></details>
+</section>
+<section id="pair"><h2>用局域网串流</h2>
+<ol>
+<li><h3>查找 PS5</h3><p>让 Mac 和 PS5 连到同一个路由器。在 PS5 选择玩家并进入主界面，打开<b>设定 → 系统 → 远程游玩 → 启动远程游玩</b>。<a href="https://www.playstation.com/zh-hans-hk/support/games/playstation-remote-play-on-pc-and-mac/" rel="noreferrer">查看 PlayStation 设置说明</a></p><p>在 PSFlow 选「局域网串流」，点<b>查找 PS5</b>。若 macOS 弹窗询问，请允许访问「本地网络」。只有一台可用主机时会自动进入下一步。发现多台时，请按名称和标识末四位选择自己的主机。</p></li>
+<li><h3>确认当前玩家</h3><p>在 PS5 的<b>设定 → 用户和账号 → 账号 → 简介 → 在线 ID</b>查看公开昵称，只需查看，无需修改。<a href="https://www.playstation.com/zh-hans-hk/support/account/change-online-id/" rel="noreferrer">查看在线 ID 所在位置</a></p><p>配对需要匹配玩家的数字账号 ID。填入公开昵称并点<b>查询账号</b>后，应用会把该昵称发送至第三方 <a href="https://psnaccountid.com/" rel="noreferrer">psnaccountid.com</a>，该服务可能暂存昵称。已有数字账号 ID 或 Chiaki 的 Encoded ID 时，点<b>已有账号 ID</b>手动填写，可跳过外部查询。</p></li>
+<li><h3>最后再打开 8 位配对码</h3><p>在 PS5 打开<b>设定 → 系统 → 远程游玩 → 配对设备</b>。保持该页开启，输入 8 位码，点<b>配对并连接</b>。结束倒计时后重新打开该页获取新码。允许分组空格和全角数字。若另有 4 位主机登录码，等单独提示后再输入。</p></li>
+</ol>
+<aside><b>下次使用</b>　默认勾选「记住配对」，配对凭据写入本机钥匙串。此后选「局域网串流」并点「连接 PS5」即可。手柄通过 USB 或蓝牙连接 Mac，或用<a href="#control">键盘</a>。不勾选或钥匙串保存失败时，配对仅在本次运行中有效。</aside>
+<p>已配对主机处于待机时，点<b>唤醒并连接</b>。PSFlow 只发送一次唤醒请求，随后等待这台主机上线并连接。请先在 PS5「设定 → 系统 → 省电 → 待机模式中可使用的功能」启用待机联网和允许从网络启动。等待期间可以取消。</p>
+</section>
+<section id="fix"><h2>卡在哪一步？</h2>
+<details><summary>看不到设备、采集卡被占用或黑屏</summary><p>检查采集卡型号和 USB 数据线。拔掉多余的同型号采集卡。确认 HDMI 线接到 HDMI IN 且 PS5 已开机并进入游戏。若提示占用，请先关闭其他应用的采集预览，再点播放。受保护的内容可能无法显示。只连接 USB 无法保证主机有视频信号。</p></details>
+<details><summary>有画面，没声音或声音很小</summary><p>点「启用声音」或「声音权限」，检查 PS5 是否通过 HDMI 输出声音，Mac 是否选择了正确的播放设备。用 <kbd>⌘ ↑</kbd> 调高 PSFlow 音量，静音时按 <kbd>⌘ U</kbd> 恢复。通话期间系统可能降低播放音量。离线演示本身无声。</p></details>
+<details><summary>先前拒绝了权限</summary><p>用页面上的权限按钮打开设置。也可以在「系统设置 → 隐私与安全性」选择「相机」「麦克风」或「本地网络」，仅为所选连接方式允许需要的权限。返回 PSFlow 重试。如果系统提示需要退出，请在游戏安全时重新打开。</p></details>
+<details><summary>找不到 PS5 或连接被拒绝</summary><p>确认 PS5 已开机、已选择玩家、已开启远程游玩，两台设备在同一局域网。允许「本地网络」后点「重新查找 PS5」。若路由器不转发发现消息，可在查找失败后点「指定地址」，填入 PS5「设定 → 网络 → 连接状态 → 查看连接状态」中的局域网 IPv4。留空可恢复自动查找。</p></details>
+<details><summary>账号查不到或配对失败</summary><p>检查是否填了当前玩家的 PSN 在线 ID。无需登录或输入邮箱。第三方服务暂不可用时可重试，或用已有账号 ID。配对失败时确认主机和账号，再取新码重试。系统询问钥匙串权限时，只在系统对话框内完成验证。</p></details>
+<details><summary>下次打开想换一种连接方式</summary><p>首页始终可以切换来源。应用会根据成功播放的来源、配对记录和 USB 状态推荐入口。不会在启动时自动打开采集卡、连接主机、查询昵称或读取钥匙串。</p></details>
+</section>
+<section id="display"><h2>选择目标帧率</h2>
+<p>窗口下方的<b>目标帧率</b>可以随时切换，选择会保存在这台 Mac 上。全屏时可用「显示」菜单或快捷键。PSFlow 向 PS5 请求最高 60 fps 的视频，Mac 根据画面变化和屏幕刷新率动态补帧。切换时保持同一次连接，手柄和声音继续工作。</p>
+<table><thead><tr><th>目标与快捷键</th><th>画面持续变化时的补帧目标</th></tr></thead><tbody>
+<tr><td>60　<kbd>⌘ 1</kbd></td><td>连续 60 帧直接显示。30 帧时通常在两帧之间补一张。优先考虑操作响应时可选这一档。</td></tr>
+<tr><td>90　<kbd>⌘ 2</kbd></td><td>默认档。30 帧时每对最多补两张。连续 60 帧也会补帧，平均每两个间隔补一张。</td></tr>
+<tr><td>120　<kbd>⌘ 3</kbd></td><td>适合高刷新率屏幕。30 帧时每对最多补三张，连续 60 帧时尝试补一张。GPU 开销和等待时间可能增加。</td></tr></tbody></table>
+<p>遇到只有 20 多帧的游戏，应用会根据处理时间减少补帧。主机重复发送同一画面时，应用尝试在不同画面之间生成中间帧。若屏幕最高仅支持 60 Hz，选 90 或 120 也会按屏幕能力处理。标签表示期望上限，实际显示帧率请看 FPS。</p>
+<p><b>重复画面怎么处理</b>　例如每秒有 30 张不同画面，主机用 60 帧传来 A、A、B、B。识别到稳定的重复节奏后，PSFlow 跳过多余的 A，等 B 解码好再估计运动。60 档理想情况下显示 A、中间帧、B。等待 B 可能增加延迟。若剩余时间不够，直接显示 B。游戏画面静止时不会凭空制造运动。</p>
+<aside><b>左右对照</b>　播放时点「插帧对照」或按 <kbd>⌘ B</kbd>，全屏时也可以用。左边 A 只显示原帧，右边 B 会根据情况补帧。两侧显示同一来源的完整画面，超分设置相同。横向移动镜头时，观察树干、栏杆等竖直边缘，差别更容易看清。画面静止或直接输出原帧时，两边可能看起来完全一样。</aside>
+<p>「右侧已补帧」表示最近一个统计周期中，右侧至少有一张补帧上屏。左右两侧共享同一个 FPS 读数。点「退出对照」或再按 <kbd>⌘ B</kbd> 即可恢复单画面，声音和手柄会继续工作。两边共用播放时序，无法用来判断单独关闭补帧后的操作延迟。</p>
+<p><b>操作优先</b>　接收端为突发数据保留空间，处理队列最多等候两张原帧。Mac 根据刚才的上屏速度决定补几张。补帧任务可与上屏准备同时进行。从收到完整画面算起，等待补帧的预算最多 10 毫秒。时间不足会直接送原帧。原帧从收到到准备提交超过 26 毫秒就会丢弃，系统合成和屏幕显示另需时间。画面迟到、切镜、黑场或接收中断时会跳过补帧。短暂断流会清空旧画面，只保留最近检测到的重复节奏，收到新的连续画面后再补。长时间收不到新画面时，无法维持目标帧率。运动过快或物体互相遮挡时，生成的画面可能出现局部重影。</p>
+<p><b>高级画质</b>　连接前打开「串流设置 → 高级」调整串流分辨率或 MetalFX 空间超分。1440p 与 4K 指本机渲染尺寸。实际细节受视频与显示器限制。主界面隐藏这两个选项，之前保存的设置仍然生效。</p>
+<p><b>串流设置</b>　连接前选择编码格式（HEVC 或 H.264）。自动码率为 720p 10 Mbps、1080p 15 Mbps，也可手选目标码率。遇到暂时性连接失败或意外中断，默认最多重试两次，可随时取消。主机被占用、主动结束、待机或配对失效时会停止重连。主动断开会让主机保持当前电源状态。</p>
+<p><b>FPS 怎么读</b>　窗口下方和全屏角落显示最近一秒由 Metal 确认上屏的画面数，包括原帧、补帧和内容相同的画面。对照模式只计一次。这个读数无法说明游戏引擎实际渲染了多少张不同画面。</p>
+<p>没有有效上屏时间时显示「— FPS」。提交给 GPU 但没有确认显示的画面不算入 FPS。</p>
+<p><b>卡顿时查看统计</b>　播放中打开「显示 → 最近一分钟播放统计」。菜单按窗口可见的完整区间汇总。需要记录时点「复制本次统计」。不会自动将统计写入文件或剪贴板。换档、切换画质或对照、断开后会重新统计。</p>
+<p>「收帧」间隔大表示输入中断。收帧稳定而「上屏」中断时，可查看「补帧 GPU」和「原帧准备提交到显示」，两者耗时可能重叠。原帧耗时从收到完整串流帧或采集卡视频回调起算，不包含手柄、主机、网络或采集卡内部耗时。</p>
+<p><b>声音</b>　全屏也能用 <kbd>⌘ ↑</kbd> 和 <kbd>⌘ ↓</kbd> 调节应用音量，每次 5 个百分点。<kbd>⌘ U</kbd> 可启用、静音或恢复。系统通话可能压低游戏声，挂断后先检查音量。串流直出通常预留约 30 毫秒音频，补帧时约 40 毫秒。独立采集通常预留约 30 毫秒。出现断续时会暂时多保留一小段声音。</p>
+<aside>点<b>离线演示</b>，可体验本地 30 fps 动画的自动补帧和超分。演示没有声音，不连接主机。</aside>
+</section>
+<section id="control"><h2>操作与快捷键</h2>
+<p><b>局域网串流时</b>，通过 USB 数据线或蓝牙把 DualSense 接到 Mac。窗口顶部显示检测到的手柄。游戏窗口位于前台时可操作，切换到其他 App 会松开按键。用键盘也可以完成基本操作。<b>独立采集时</b>，手柄连 PS5，Mac 只控制播放。</p>
+<table><thead><tr><th>操作</th><th>键盘</th></tr></thead><tbody>
+<tr><td>左摇杆 / 右摇杆</td><td><kbd>W A S D</kbd> / <kbd>I J K L</kbd></td></tr>
+<tr><td>十字键</td><td><kbd>↑ ↓ ← →</kbd></td></tr>
+<tr><td>叉 / 圆 / 方 / 三角</td><td><kbd>空格</kbd> 或 <kbd>回车</kbd> / <kbd>Delete</kbd> / <kbd>Z</kbd> / <kbd>X</kbd></td></tr>
+<tr><td>L1 / R1　·　L2 / R2　·　L3 / R3</td><td><kbd>Q E</kbd>　·　<kbd>1 3</kbd>　·　<kbd>2 T</kbd></td></tr>
+<tr><td>触摸板按下 / PS / Options / 创建</td><td><kbd>Tab</kbd> / <kbd>P</kbd> / <kbd>O</kbd> / <kbd>C</kbd></td></tr>
+<tr><td>目标帧率 60 / 90 / 120</td><td><kbd>⌘ 1</kbd> / <kbd>⌘ 2</kbd> / <kbd>⌘ 3</kbd></td></tr>
+<tr><td>开启或退出插帧对照</td><td><kbd>⌘ B</kbd></td></tr>
+<tr><td>全屏 / 退出全屏</td><td>双击画面或 <kbd>⌘ F</kbd> / <kbd>Esc</kbd></td></tr>
+<tr><td>查找 / 连接或断开 / 采集卡直连</td><td><kbd>⌘ R</kbd> / <kbd>⌘ O</kbd> / <kbd>⌘ I</kbd></td></tr>
+<tr><td>开启或静音 / 调高或调低音量</td><td><kbd>⌘ U</kbd> / <kbd>⌘ ↑</kbd> / <kbd>⌘ ↓</kbd></td></tr>
+<tr><td>离线演示 / 串流设置</td><td><kbd>⌘ D</kbd> / <kbd>⌘ ,</kbd></td></tr></tbody></table>
+<p>本版提供立体声、常用手柄按键、摇杆、扳机和基础触摸板输入。暂不支持向主机发送麦克风语音、体感、触觉反馈、自适应扳机效果和 HDR。部分内容可能由主机暂停显示。</p>
+</section>
+<section id="data"><h2>配对数据与隐私</h2>
+<p>本版一次管理一台 PS5，仅支持局域网私有或链路本地 IPv4。无需录屏权限。使用查找、配对、唤醒或连接功能时，应用会访问本地网络。只有主动发起昵称查询时，应用会通过临时 WebKit 会话向第三方提交公开昵称。配对码、登录码和主机局域网地址均不交给查询页面。应用启动、主机发现和播放离线演示都不会主动查询账号。</p>
+<p>勾选记住配对后，配对凭据写入本机钥匙串，主机名称、局域网地址和识别信息保存在应用偏好设置中。不勾选时配对仅存在于本次运行的内存中。点击<b>移除此配对</b>可删除本机保存的配对。应用不会持久保存配对码、用户登录码或 PSN 账号 ID。</p>
+</section>
+<footer><b>相关资料</b><a href="https://www.playstation.com/zh-hans-hk/support/games/playstation-remote-play-on-pc-and-mac/" rel="noreferrer">PlayStation 远程游玩设置</a><a href="https://chiaki-ng.github.io/chiaki-ng/setup/configuration/" rel="noreferrer">Chiaki 配对说明</a><a href="https://www.playstation.com/zh-hans-hk/support/account/change-online-id/" rel="noreferrer">PSN 在线 ID 位置</a><a href="https://github.com/chiaki-ng/chiaki-ng/tree/v1.10.1" rel="noreferrer">串流核心源码</a>
+<p>PSFlow 是使用 chiaki-ng 开源核心的独立客户端，与 Sony Interactive Entertainment 和 chiaki-ng 项目无隶属关系。开源许可见应用菜单「帮助 → 开源许可」。</p>
+</footer></body></html>

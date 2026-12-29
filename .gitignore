@@ -1,0 +1,14 @@
+/build/
+.DS_Store
+*.xcuserstate
+
+/.env*
+/.config/
+*.log
+__pycache__/
+*.py[cod]
+*.p12
+*.mobileprovision
+*.keychain*
+*.xcuserdata
+._*

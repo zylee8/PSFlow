@@ -1,0 +1,20 @@
+PSFlow for macOS 0.7.0
+
+这是独立的 macOS 客户端，使用 chiaki-ng 开源串流核心，与 Sony Interactive Entertainment、PlayStation 及 chiaki-ng 项目无隶属或认证关系。相关名称和商标归各自所有者。
+
+本项目的源代码随 PSFlow-Source.zip 一同提供。对应的第三方源文件、依赖版本和校验值在 vendor/src/，构建步骤在 README.md。请将程序与对应源码一起保存。PSFlow 的客户端代码沿用 GNU AGPL v3 和 OpenSSL 附加许可，详见 chiaki-ng.txt。本程序按原样提供，不附带任何担保。
+
+PSFlow includes the following components. See the adjacent license files for the original copyright and full terms. No upstream GUI, branding, or Sony software is bundled.
+
+chiaki-ng v1.10.1, libchiaki, AGPL-3.0 with OpenSSL permission
+https://github.com/chiaki-ng/chiaki-ng/tree/f30da0aaeb96fc0026cc03683153f682352e7d7c
+  gf-complete  fa54a4670a5705c84abf6c24b92b0cd479625478  https://github.com/streetpea/gf-complete
+  jerasure     505ccb4bc69eee8d7ea40a6089a056b99671134f  https://github.com/streetpea/jerasure
+  nanopb       160d4f09e5fabb2b66aa2dea32d4f38ace2c4b3f  https://github.com/nanopb/nanopb
+Opus 1.6.1                  https://opus-codec.org/
+OpenSSL 3.6.4 (libcrypto)   https://github.com/openssl/openssl/releases/tag/openssl-3.6.4
+libevent 2.1.12-stable      https://github.com/libevent/libevent/releases/tag/release-2.1.12-stable
+miniupnpc 2.2.8             https://github.com/miniupnp/miniupnp/tree/miniupnpc_2_2_8
+json-c 0.19                 https://github.com/json-c/json-c
+
+Apple frameworks, libcurl and zlib are provided by macOS. FFmpeg is used only to generate test fixtures and an optional demo video, and is not a runtime dependency.

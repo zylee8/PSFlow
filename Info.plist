@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundleDisplayName</key>
+	<string>PSFlow</string>
+	<key>CFBundleExecutable</key>
+	<string>PSFlow</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.psflow.lan</string>
+	<key>CFBundleName</key>
+	<string>PSFlow</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.7.0</string>
+	<key>CFBundleVersion</key>
+	<string>20</string>
+	<key>GCSupportedGameControllers</key>
+	<array>
+		<dict>
+			<key>ProfileName</key>
+			<string>ExtendedGamepad</string>
+		</dict>
+	</array>
+	<key>GCSupportsControllerUserInteraction</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.5</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>PSFlow · 独立开源客户端，基于 chiaki-ng。与 Sony Interactive Entertainment 无隶属关系。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>仅在你查找、配对或连接 PS5 时访问局域网，用于主机发现、游戏画面、声音与手柄输入。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>仅在你选择采集卡直连时读取 UGREEN 25173 的 HDMI 画面，用于本机显示和插帧。不会使用 Mac 摄像头或录制视频。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>仅在你启用采集卡声音时读取 UGREEN 25173 的 HDMI 音频。不会使用 Mac 麦克风或录音。</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>
