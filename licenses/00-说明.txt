@@ -1,0 +1,22 @@
+PSFlow for Windows 0.7.0-preview.1 · 2026-12-29
+
+本移植基于 PSFlowMac 0.7.0，沿用其 GNU AGPL v3 及第 7 节 OpenSSL 附加许可，全文见 chiaki-ng.txt。项目按原样提供，不附带任何担保。独立客户端，与 Sony Interactive Entertainment、PlayStation 和 chiaki-ng 项目无隶属或认证关系。相关名称及商标归各自所有者。
+
+Windows 版新增 Win32 界面、Direct3D 11 / HLSL、Media Foundation、WASAPI 和 XInput 适配。移植或复用原项目的节奏控制、画面变化检测、运动估计、音频缓冲、H.264 解析与局域网会话处理。chiaki-ng 的 LAN 构建补丁见 tools/core/lan.patch。保留原始库源码，构建时仅在临时副本上排除公网穿透等路径。原始许可、作者声明和源包 SHA-256 随源码提供。请将可执行包与对应的 Windows 分支源码包 一同保存和分发。
+
+PSFlow includes the following components. See the adjacent license files for the original copyright and full terms. No upstream GUI, branding, or Sony software is bundled.
+
+chiaki-ng v1.10.1, libchiaki, AGPL-3.0 with OpenSSL permission
+https://github.com/chiaki-ng/chiaki-ng/tree/f30da0aaeb96fc0026cc03683153f682352e7d7c
+  gf-complete  fa54a4670a5705c84abf6c24b92b0cd479625478  https://github.com/streetpea/gf-complete
+  jerasure     505ccb4bc69eee8d7ea40a6089a056b99671134f  https://github.com/streetpea/jerasure
+  nanopb       160d4f09e5fabb2b66aa2dea32d4f38ace2c4b3f  https://github.com/nanopb/nanopb
+Opus 1.6.1                  https://opus-codec.org/
+OpenSSL 3.6.4 (libcrypto)   https://github.com/openssl/openssl/releases/tag/openssl-3.6.4
+
+llvm-mingw 20250305 UCRT  https://github.com/mstorsjo/llvm-mingw/releases/tag/20250305
+Static C++ and support runtimes. See LLVM.txt and COPYING* for notices.
+Windows system components are not redistributed.
+The optional synthetic H.264 test pattern is produced by tests/make_ps5_fixture.py. No FFmpeg binary or external media is included.
+
+Windows 分支源码  https://github.com/zylee8/PSFlow/tree/windows

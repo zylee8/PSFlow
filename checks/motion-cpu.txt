@@ -1,0 +1,6 @@
+PASS multiscale (0,0) t=0.50 MAE 0.0000 / blend 0.0000, max 0.00 (8-bit)
+PASS multiscale (8,0) t=0.25 MAE 0.0606 / blend 5.1610, max 15.00 (8-bit)
+PASS multiscale (8,0) t=0.50 MAE 0.0737 / blend 6.8997, max 45.00 (8-bit)
+PASS multiscale (8,0) t=0.75 MAE 0.0314 / blend 5.1376, max 22.00 (8-bit)
+PASS multiscale (-8,4) t=0.50 MAE 0.2391 / blend 3.4212, max 49.00 (8-bit)
+PASS repeated (8,0) t=0.50 MAE 0.4293 / blend 26.7895, max 163.00 (8-bit)

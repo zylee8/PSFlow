@@ -1,0 +1,1 @@
+LAN guard and 20 ms stereo Opus round trip OK

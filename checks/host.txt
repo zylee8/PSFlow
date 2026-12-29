@@ -1,0 +1,90 @@
+rate 20 jitter=0 average=60.00 generated=560 with_two=280 max_lead_ms=18.0
+rate 22 jitter=0 average=60.00 generated=532 with_two=224 max_lead_ms=18.0
+rate 24 jitter=0 average=60.00 generated=504 with_two=168 max_lead_ms=18.0
+rate 25 jitter=0 average=60.00 generated=490 with_two=140 max_lead_ms=18.0
+rate 27 jitter=0 average=60.00 generated=462 with_two=84 max_lead_ms=18.0
+rate 28 jitter=0 average=60.00 generated=448 with_two=56 max_lead_ms=18.0
+rate 29 jitter=0 average=60.00 generated=434 with_two=28 max_lead_ms=18.0
+rate 30 jitter=0 average=60.00 generated=420 with_two=0 max_lead_ms=18.0
+rate 40 jitter=0 average=60.00 generated=280 with_two=0 max_lead_ms=16.0
+rate 48 jitter=0 average=60.00 generated=168 with_two=0 max_lead_ms=13.9
+rate 50 jitter=0 average=60.00 generated=140 with_two=0 max_lead_ms=13.5
+rate 60 jitter=0 average=60.00 generated=0 with_two=0 max_lead_ms=2.0
+rate 20 jitter=1 average=60.00 generated=560 with_two=280 max_lead_ms=18.0
+rate 22 jitter=1 average=60.00 generated=532 with_two=224 max_lead_ms=18.0
+rate 24 jitter=1 average=60.00 generated=504 with_two=168 max_lead_ms=18.0
+rate 25 jitter=1 average=60.00 generated=490 with_two=140 max_lead_ms=18.0
+rate 27 jitter=1 average=60.00 generated=462 with_two=84 max_lead_ms=18.0
+rate 28 jitter=1 average=60.00 generated=448 with_two=56 max_lead_ms=18.0
+rate 29 jitter=1 average=60.00 generated=434 with_two=28 max_lead_ms=18.0
+rate 30 jitter=1 average=60.00 generated=420 with_two=0 max_lead_ms=18.0
+rate 40 jitter=1 average=60.00 generated=280 with_two=0 max_lead_ms=18.0
+rate 48 jitter=1 average=60.00 generated=168 with_two=0 max_lead_ms=17.9
+rate 50 jitter=1 average=60.00 generated=140 with_two=0 max_lead_ms=17.5
+rate 60 jitter=1 average=60.00 generated=0 with_two=0 max_lead_ms=5.0
+PASS rate transition, clock regression, burst, loss, outage, late GPU
+PASS periodic gaps learned, pre-gap lead 23.50 ms vs 3.00 ms, automatic release
+PASS evenly selected phases, original priority, freshness, direct release and burst credit
+direct source=20 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=20 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=24 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=24 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=27 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=27 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=30 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=30 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=60 target=60 jitter=0 planned=60.0 scheduled=60.0 maxLead=2.00 ms
+direct source=20 target=60 jitter=1 planned=59.9 scheduled=59.9 maxLead=18.00 ms
+held source=20 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=24 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=24 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=27 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=27 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=30 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+held source=30 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=18.00 ms
+direct source=60 target=60 jitter=1 planned=60.0 scheduled=60.0 maxLead=4.62 ms
+direct source=20 target=90 jitter=0 planned=90.0 scheduled=80.0 maxLead=20.00 ms
+held source=20 target=90 jitter=0 planned=90.0 scheduled=80.0 maxLead=20.00 ms
+direct source=24 target=90 jitter=0 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=24 target=90 jitter=0 planned=90.0 scheduled=84.0 maxLead=20.00 ms
+direct source=27 target=90 jitter=0 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=27 target=90 jitter=0 planned=90.0 scheduled=87.0 maxLead=20.00 ms
+direct source=30 target=90 jitter=0 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=30 target=90 jitter=0 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+direct source=60 target=90 jitter=0 planned=90.0 scheduled=90.0 maxLead=10.83 ms
+direct source=20 target=90 jitter=1 planned=89.9 scheduled=80.0 maxLead=20.00 ms
+held source=20 target=90 jitter=1 planned=90.0 scheduled=80.0 maxLead=20.00 ms
+direct source=24 target=90 jitter=1 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=24 target=90 jitter=1 planned=90.0 scheduled=84.0 maxLead=20.00 ms
+direct source=27 target=90 jitter=1 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=27 target=90 jitter=1 planned=90.0 scheduled=87.0 maxLead=20.00 ms
+direct source=30 target=90 jitter=1 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+held source=30 target=90 jitter=1 planned=90.0 scheduled=90.0 maxLead=20.00 ms
+direct source=60 target=90 jitter=1 planned=90.0 scheduled=90.0 maxLead=10.83 ms
+direct source=20 target=120 jitter=0 planned=120.0 scheduled=80.0 maxLead=24.00 ms
+held source=20 target=120 jitter=0 planned=120.0 scheduled=80.0 maxLead=24.00 ms
+direct source=24 target=120 jitter=0 planned=120.0 scheduled=96.0 maxLead=24.00 ms
+held source=24 target=120 jitter=0 planned=120.0 scheduled=96.0 maxLead=24.00 ms
+direct source=27 target=120 jitter=0 planned=120.0 scheduled=108.0 maxLead=24.00 ms
+held source=27 target=120 jitter=0 planned=120.0 scheduled=108.0 maxLead=24.00 ms
+direct source=30 target=120 jitter=0 planned=120.0 scheduled=120.0 maxLead=24.00 ms
+held source=30 target=120 jitter=0 planned=120.0 scheduled=120.0 maxLead=24.00 ms
+direct source=60 target=120 jitter=0 planned=120.0 scheduled=120.0 maxLead=12.83 ms
+direct source=20 target=120 jitter=1 planned=119.8 scheduled=80.0 maxLead=24.00 ms
+held source=20 target=120 jitter=1 planned=120.0 scheduled=80.0 maxLead=24.00 ms
+direct source=24 target=120 jitter=1 planned=120.0 scheduled=96.0 maxLead=24.00 ms
+held source=24 target=120 jitter=1 planned=120.0 scheduled=96.0 maxLead=24.00 ms
+direct source=27 target=120 jitter=1 planned=120.0 scheduled=108.0 maxLead=24.00 ms
+held source=27 target=120 jitter=1 planned=120.0 scheduled=108.0 maxLead=24.00 ms
+direct source=30 target=120 jitter=1 planned=120.0 scheduled=120.0 maxLead=24.00 ms
+held source=30 target=120 jitter=1 planned=120.0 scheduled=120.0 maxLead=24.00 ms
+direct source=60 target=120 jitter=1 planned=120.0 scheduled=120.0 maxLead=14.44 ms
+PASS 60/90/120 output budget, 60 Hz promotion, age bound, static, burst and loss
+NV12 mode 0: omitted 0, requested 149
+NV12 mode 1: omitted 75, requested 222
+NV12 mode 2: omitted 0, requested 0
+NV12 mode 3: omitted 0, requested 0
+PASS shared NV12 timeline: native, held, static, bypass, cut, black and overwrite
+PASS bounded queue, padded NV12, synthetic chart: 115 eligible phases in 120 frames
+PASS LAN IPv4, synthetic account IDs, PINs, H.264 access units, 12-frame fixture and IDR cooldown
+PASS USB NV12/YUY2, stride, BT.601 and full range, PCM startup, channels, wrap, mute and catch-up

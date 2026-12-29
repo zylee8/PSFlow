@@ -1,0 +1,14 @@
+src/motion.hlsl
+PASS quad
+src/motion.hlsl
+PASS pairLuma
+src/motion.hlsl
+PASS shrink
+src/motion.hlsl
+PASS packRows
+src/motion.hlsl
+PASS estimate
+src/motion.hlsl
+PASS original
+src/motion.hlsl
+PASS warp

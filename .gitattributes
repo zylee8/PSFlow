@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.cmd -text
+*.hlsl text eol=lf
+*.pb binary
+*.tar.gz binary
+*.zip binary
+vendor/** linguist-vendored
+checks/** linguist-generated
+tests/ps5_fixture.h linguist-generated

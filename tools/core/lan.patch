@@ -1,0 +1,165 @@
+--- a/common.c
++++ b/common.c
+@@ -2,7 +2,6 @@
+ 
+ #include <chiaki/common.h>
+ 
+-#include "aia.h"
+ #include <chiaki/fec.h>
+ #include <chiaki/random.h>
+ 
+@@ -105,10 +104,6 @@
+ 	}
+ #endif
+ 
+-	ChiakiErrorCode aia_err = chiaki_aia_init();
+-	if(aia_err != CHIAKI_ERR_SUCCESS)
+-		return aia_err;
+-
+ 	return CHIAKI_ERR_SUCCESS;
+ }
+ 
+--- a/session.c
++++ b/session.c
+@@ -180,7 +180,9 @@
+ 	session->quit_reason = CHIAKI_QUIT_REASON_NONE;
+ 	session->target = connect_info->ps5 ? CHIAKI_TARGET_PS5_1 : CHIAKI_TARGET_PS4_10;
+ 	session->auto_regist = connect_info->auto_regist;
+-	session->holepunch_session = connect_info->holepunch_session;
++	// PSFlow Windows supports LAN only. Reject PSN before allocating resources.
++	if(connect_info->holepunch_session || connect_info->auto_regist || !connect_info->host)
++		return CHIAKI_ERR_INVALID_DATA;
+ 	session->rudp = NULL;
+ 	session->dontfrag = true;
+ 
+@@ -276,8 +278,6 @@
+ error_state_cond:
+ 	chiaki_cond_fini(&session->state_cond);
+ error:
+-	if(session->holepunch_session)
+-		chiaki_holepunch_session_fini(session->holepunch_session);
+ 	return err;
+ }
+ 
+@@ -294,8 +294,6 @@
+ 	chiaki_ctrl_fini(&session->ctrl);
+ 	if(session->rudp)
+ 		chiaki_rudp_fini(session->rudp);
+-	if(session->holepunch_session)
+-		chiaki_holepunch_session_fini(session->holepunch_session);
+ 	chiaki_stop_pipe_fini(&session->stop_pipe);
+ 	chiaki_cond_fini(&session->state_cond);
+ 	chiaki_mutex_fini(&session->state_mutex);
+@@ -447,43 +445,6 @@
+ 
+ 	CHECK_STOP(quit);
+ 
+-	if(session->holepunch_session)
+-	{
+-		chiaki_socket_t *rudp_sock = chiaki_get_holepunch_sock(session->holepunch_session, CHIAKI_HOLEPUNCH_PORT_TYPE_CTRL);
+-		session->rudp = chiaki_rudp_init(rudp_sock, session->log);
+-		if(!session->rudp)
+-		{
+-			CHIAKI_LOGE(session->log, "Initializing rudp failed");
+-			CHECK_STOP(quit);
+-		}
+-	}
+-	// PSN Connection
+-	if(session->rudp)
+-	{
+-		ChiakiRegist regist;
+-		ChiakiRegistInfo info;
+-		ChiakiHolepunchRegistInfo hinfo = chiaki_get_regist_info(session->holepunch_session);
+-		info.holepunch_info = &hinfo;
+-		info.host = NULL;
+-		info.broadcast = false;
+-		info.psn_online_id = NULL;
+-		info.pin = 0;
+-		info.console_pin = 0;
+-		memcpy(info.psn_account_id, session->connect_info.psn_account_id, CHIAKI_PSN_ACCOUNT_ID_SIZE);
+-		info.rudp = session->rudp;
+-		info.target = session->connect_info.ps5 ? CHIAKI_TARGET_PS5_1 : CHIAKI_TARGET_PS4_10;
+-		chiaki_regist_start(&regist, session->log, &info, regist_cb, session);
+-		chiaki_cond_timedwait_pred(&session->state_cond, &session->state_mutex, 10000, session_check_state_pred_regist, session);
+-		chiaki_regist_stop(&regist);
+-		chiaki_regist_fini(&regist);
+-		CHECK_STOP(quit);
+-	}
+-	if(session->auto_regist)
+-	{
+-		CHIAKI_LOGI(session->log, "Console auto registered successfully");
+-		session->quit_reason = CHIAKI_QUIT_REASON_STOPPED;
+-		QUIT(quit);
+-	}
+ 	CHIAKI_LOGI(session->log, "Starting session request for %s", session->connect_info.ps5 ? "PS5" : "PS4");
+ 
+ 	ChiakiTarget server_target = CHIAKI_TARGET_PS4_UNKNOWN;
+@@ -566,34 +527,6 @@
+ 	}
+ 
+ 	chiaki_socket_t *data_sock = NULL;
+-	if(session->rudp)
+-	{
+-		ChiakiErrorCode err = holepunch_session_create_offer(session->holepunch_session);
+-		if (err != CHIAKI_ERR_SUCCESS)
+-		{
+-			CHIAKI_LOGE(session->log, "!! Failed to create offer msg for data connection");
+-			CHECK_STOP(quit_ctrl);
+-		}
+-		CHIAKI_LOGI(session->log, "Punching hole for data connection");
+-		ChiakiEvent event_start = { 0 };
+-		event_start.type = CHIAKI_EVENT_HOLEPUNCH;
+-		event_start.data_holepunch.finished = false;
+-		chiaki_session_send_event(session, &event_start);
+-		err = chiaki_holepunch_session_punch_hole(session->holepunch_session, CHIAKI_HOLEPUNCH_PORT_TYPE_DATA);
+-		if (err != CHIAKI_ERR_SUCCESS)
+-		{
+-			CHIAKI_LOGE(session->log, "!! Failed to punch hole for data connection.");
+-			QUIT(quit_ctrl);
+-		}
+-		CHIAKI_LOGI(session->log, ">> Punched hole for data connection!");
+-		data_sock = chiaki_get_holepunch_sock(session->holepunch_session, CHIAKI_HOLEPUNCH_PORT_TYPE_DATA);
+-		ChiakiEvent event_finish = { 0 };
+-		event_finish.type = CHIAKI_EVENT_HOLEPUNCH;
+-		event_finish.data_holepunch.finished = true;
+-		chiaki_session_send_event(session, &event_finish);
+-		err = chiaki_cond_timedwait_pred(&session->state_cond, &session->state_mutex, SESSION_EXPECT_TIMEOUT_MS, session_check_state_pred_ctrl_start, session);
+-		CHECK_STOP(quit_ctrl);
+-	}
+ 
+ 	if(!session->ctrl_session_id_received)
+ 	{
+@@ -933,11 +866,6 @@
+ 
+ 	char send_buf[512];
+ 	int port = SESSION_PORT;
+-	if(session->holepunch_session)
+-	{
+-		chiaki_get_ps_selected_addr(session->holepunch_session, session->connect_info.hostname);
+-		port = chiaki_get_ps_ctrl_port(session->holepunch_session);
+-	}
+ 	int request_len = snprintf(send_buf, sizeof(send_buf), session_request_fmt,
+ 			path, session->connect_info.hostname, port, regist_key_hex, rp_version_str);
+ 	if(request_len < 0 || request_len >= sizeof(send_buf))
+--- a/regist.c
++++ b/regist.c
+@@ -38,6 +38,8 @@
+ 
+ CHIAKI_EXPORT ChiakiErrorCode chiaki_regist_start(ChiakiRegist *regist, ChiakiLog *log, const ChiakiRegistInfo *info, ChiakiRegistCb cb, void *cb_user)
+ {
++	if(info->holepunch_info || info->rudp || !info->host)
++		return CHIAKI_ERR_INVALID_DATA;
+ 	regist->log = log;
+ 	regist->info = *info;
+ 	if(!regist->info.holepunch_info)
+--- a/ctrl.c
++++ b/ctrl.c
+@@ -1348,7 +1348,7 @@
+ 	else
+ 		path = "/sie/ps4/rp/sess/ctrl";
+ 	const char *rp_version = chiaki_rp_version_string(session->target);
+-	int port = session->holepunch_session ? chiaki_get_ps_ctrl_port(session->holepunch_session) : SESSION_CTRL_PORT;
++	int port = SESSION_CTRL_PORT;
+ 	char send_buf[512];
+ 	int request_len = snprintf(send_buf, sizeof(send_buf), request_fmt,
+ 			path, session->connect_info.hostname, port, auth_b64,
